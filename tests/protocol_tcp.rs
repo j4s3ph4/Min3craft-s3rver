@@ -14,9 +14,13 @@ fn put_varint(mut value: i32, out: &mut Vec<u8>) {
     loop {
         let mut byte = (value as u8) & 0x7f;
         value >>= 7;
-        if value != 0 { byte |= 0x80; }
+        if value != 0 {
+            byte |= 0x80;
+        }
         out.push(byte);
-        if value == 0 { break; }
+        if value == 0 {
+            break;
+        }
     }
 }
 
@@ -26,7 +30,9 @@ fn get_varint(input: &mut &[u8]) -> i32 {
         let byte = input[0];
         *input = &input[1..];
         value |= u32::from(byte & 0x7f) << (index * 7);
-        if byte & 0x80 == 0 { return value as i32; }
+        if byte & 0x80 == 0 {
+            return value as i32;
+        }
     }
     panic!("server returned malformed VarInt");
 }
@@ -76,7 +82,10 @@ impl Drop for Server {
 
 fn start_server() -> (Server, String) {
     let reservation = TcpListener::bind("127.0.0.1:0").expect("reserve port");
-    let address = reservation.local_addr().expect("local address").to_string();
+    let address = reservation
+        .local_addr()
+        .expect("local address")
+        .to_string();
     drop(reservation);
     let child = Command::new(env!("CARGO_BIN_EXE_sunrise-server"))
         .arg(&address)
@@ -102,7 +111,9 @@ fn start_server() -> (Server, String) {
 fn raw_tcp_status_ping_and_malformed_frame_are_handled_without_server_exit() {
     let (server, address) = start_server();
     let mut client = TcpStream::connect(&address).expect("connect status client");
-    client.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    client
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .unwrap();
     send_packet(&mut client, 0, &handshake());
     send_packet(&mut client, 0, &[]);
     let status = read_packet(&mut client);
@@ -122,13 +133,22 @@ fn raw_tcp_status_ping_and_malformed_frame_are_handled_without_server_exit() {
     assert_eq!(pong, ping_payload);
 
     let mut malformed = TcpStream::connect(&address).expect("connect malformed client");
-    malformed.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    malformed
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .unwrap();
     // A five-byte VarInt with forbidden high bits must be rejected.
-    malformed.write_all(&[0xff, 0xff, 0xff, 0xff, 0x10]).unwrap();
+    malformed
+        .write_all(&[0xff, 0xff, 0xff, 0xff, 0x10])
+        .unwrap();
     let mut byte = [0];
     let read = malformed.read(&mut byte);
-    assert!(read.is_err() || read == Ok(0), "malformed peer was not closed");
+    assert!(
+        read.is_err() || read == Ok(0),
+        "malformed peer was not closed"
+    );
 
-    assert!(server.0.try_wait().expect("check server process").is_none(),
-        "server process exited after malformed input");
+    assert!(
+        server.0.try_wait().expect("check server process").is_none(),
+        "server process exited after malformed input"
+    );
 }
