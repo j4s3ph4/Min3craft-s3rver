@@ -1,3 +1,7 @@
+//! Minecraft Java 26.3 status/login wire handling (protocol 777).
+//! Packet IDs and handshake fields are pinned to mj41/mc26-data extraction
+//! commit d48a84ec43b97f41a01244bf0b6ab1d7a6b97bc6, docs/protocol.md,
+//! docs/packets.md, and packet_schema.json. Transfer intent is not implemented.
 #![forbid(unsafe_code)]
 
 use std::io::{self, Read, Write};
