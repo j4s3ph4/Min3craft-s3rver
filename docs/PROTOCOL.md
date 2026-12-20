@@ -10,6 +10,9 @@
 - Status request and JSON status response advertising Java 26.3 / protocol 777.
 - Ping request and Pong response echoing the exact 64-bit payload.
 - Bounded handshake/frame reads and socket read/write timeouts.
+- Handshake protocol-version enforcement for protocol 777.
+- Bounded VarLong, String and UUID codecs in the protocol library.
+- A reusable bounded frame reader using read_exact for fragmented TCP delivery.
 - Login Start parsing and a framed Login Disconnect remain available in the existing protocol foundation; successful authentication is not implemented.
 - A raw-TCP integration test launches the actual server binary, performs status + ping, sends a malformed VarInt frame, and verifies the server process remains alive.
 
@@ -17,7 +20,7 @@
 
 - Handshake protocol-version enforcement is not yet implemented; the server currently reports the client's protocol in diagnostics but continues status handling.
 - The production frame limit remains a conservative 64 KiB implementation cap. The pinned 26.3 protocol documentation describes a 21-bit frame length and an 8 MiB maximum inflated packet body. These are distinct limits; raising the cap requires explicit allocation and decompression budgets.
-- Compression, NBT, VarLong, UUID, and full String codecs are not implemented.
+- Compression and NBT codecs are not implemented. The current VarLong, UUID and String codecs are low-level bounded primitives; packet-specific validation and NBT support remain outstanding.
 - No raw-TCP login/configuration/play integration test exists yet.
 - Transfer intent is not supported by this server even though it is defined by the protocol.
 - Sunrise client compatibility has not been tested.
