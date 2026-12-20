@@ -1,33 +1,62 @@
-# Sunrise Rust Server
+# Min3craft-s3rver / Sunrise Rust Server
 
-Portable Minecraft Java Edition status and ping responder written in Rust.
+A portable Minecraft Java Edition server foundation written in Rust.
 
-## Status
+## Current status
 
-Version 0.1 is a protocol foundation, **not a playable server**. Login, worlds, authentication and gameplay are not implemented. The advertised protocol is 777.
+**Experimental, not yet playable.** The TCP listener implements server-list status and ping. Login and gameplay are not implemented. The advertised protocol number is 777; this is not a claim of gameplay compatibility.
 
-## Build
+The library includes a deterministic flat world model with bounded binary edit persistence and unit tests. It is not connected to the network yet.
 
-Install a current stable Rust toolchain (edition 2024), then:
+## Build and run
+
+Install stable Rust (edition 2024), then:
 
 ```sh
 cargo build --release
 cargo run --release -- 127.0.0.1:25565
 ```
 
-On Termux install Rust with `pkg install rust clang`. On Void Linux install Rust and Cargo with your package manager. Windows and macOS require a working Rust toolchain.
+The optional argument is a socket address. Without it, the server binds to `0.0.0.0:25565`. Use loopback for local testing; use the host LAN address for other devices.
 
-The optional first argument is the bind address. Without it the server listens on all IPv4 interfaces on port 25565. Use loopback for local testing. For LAN access, connect to the host's LAN IP.
+### Termux
+
+```sh
+pkg install git rust clang -y
+git clone https://github.com/j4s3ph4/Min3craft-s3rver.git
+cd Min3craft-s3rver
+cargo run --release -- 127.0.0.1:25565
+```
+
+### Void Linux
+
+Install Rust and a C toolchain with XBPS, then run the build commands above. Windows, macOS and Linux are also covered by the CI build matrix; actual device compatibility requires testing.
 
 ## Checks
 
 ```sh
 cargo fmt --check
-cargo check
-cargo test
-cargo clippy --all-targets -- -D warnings
+cargo check --all-targets
+cargo test --all-targets
+cargo build --release
 ```
+
+## Roadmap
+
+- [x] Status and ping framing
+- [x] Bounded packet reads and connection limit
+- [x] Flat world model and edit serialization
+- [x] Protocol and world unit tests
+- [x] Cross-platform CI configuration
+- [ ] Version-specific login and authentication
+- [ ] Configuration and world lifecycle
+- [ ] Chunk encoding and delivery
+- [ ] Player movement and block interaction
+- [ ] Multiplayer state synchronization
+- [ ] Durable world saves and backups
+- [ ] End-to-end client testing
+- [ ] Signed and tested platform releases
 
 ## License
 
-GPL-3.0-only. Minecraft is a trademark of its respective owner. This is an independent project.
+GPL-3.0-only. Minecraft is a trademark of its respective owner. This independent project is not affiliated with Mojang or Microsoft.
