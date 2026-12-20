@@ -2,7 +2,10 @@
 
 use std::io::{self, Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::{atomic::{AtomicUsize, Ordering}, Arc};
+use std::sync::{
+    Arc,
+    atomic::{AtomicUsize, Ordering},
+};
 use std::thread;
 use std::time::Duration;
 
@@ -95,8 +98,7 @@ fn configured_max_players() -> usize {
 }
 
 fn status_response() -> Vec<u8> {
-    let motd = std::env::var("SUNRISE_MOTD")
-        .unwrap_or_else(|_| "Sunrise Rust Server".to_owned());
+    let motd = std::env::var("SUNRISE_MOTD").unwrap_or_else(|_| "Sunrise Rust Server".to_owned());
     let max_players = configured_max_players();
     let json = format!(
         r#"{{"version":{{"name":{},"protocol":{}}},"players":{{"max":{},"online":0,"sample":[]}},"description":{{"text":{}}}}}"#,
