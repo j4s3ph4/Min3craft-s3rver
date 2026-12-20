@@ -1,0 +1,12 @@
+[package]
+name = "sunrise-server"
+version = "0.1.0"
+edition = "2024"
+description = "Portable Minecraft Java status server foundation"
+license = "GPL-3.0-only"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
