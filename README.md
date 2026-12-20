@@ -32,6 +32,18 @@ cargo run --release -- 127.0.0.1:25565
 
 Install Rust and a C toolchain with XBPS, then run the build commands above. Windows, macOS and Linux are also covered by the CI build matrix; actual device compatibility requires testing.
 
+## Local world tools
+
+The experimental world model is stored separately from the network server. It is not a Minecraft Anvil world and is not yet playable in a client.
+
+```sh
+cargo run --bin world -- init world.bin
+cargo run --bin world -- get world.bin 0 3 0
+cargo run --bin world -- set world.bin 0 4 0 1
+```
+
+Block IDs: 0 air, 1 stone, 2 dirt, 3 grass. Saves stage a temporary file before replacement. Do not run concurrent writers against the same world file. Back up world files before editing.
+
 ## Checks
 
 ```sh
@@ -49,7 +61,8 @@ cargo build --release
 - [x] Protocol and world unit tests
 - [x] Cross-platform CI configuration
 - [ ] Version-specific login and authentication
-- [ ] Configuration and world lifecycle
+- [x] Local world file storage and editing CLI
+- [ ] Network world lifecycle
 - [ ] Chunk encoding and delivery
 - [ ] Player movement and block interaction
 - [ ] Multiplayer state synchronization
