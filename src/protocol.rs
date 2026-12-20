@@ -165,9 +165,18 @@ mod tests {
 
     #[test]
     fn handshake_intents_are_version_state_checked() {
-        assert_eq!(ConnectionState::from_handshake_intent(1).unwrap(), ConnectionState::Status);
-        assert_eq!(ConnectionState::from_handshake_intent(2).unwrap(), ConnectionState::Login);
-        assert_eq!(ConnectionState::from_handshake_intent(3).unwrap(), ConnectionState::Login);
+        assert_eq!(
+            ConnectionState::from_handshake_intent(1).unwrap(),
+            ConnectionState::Status
+        );
+        assert_eq!(
+            ConnectionState::from_handshake_intent(2).unwrap(),
+            ConnectionState::Login
+        );
+        assert_eq!(
+            ConnectionState::from_handshake_intent(3).unwrap(),
+            ConnectionState::Login
+        );
         assert!(ConnectionState::from_handshake_intent(4).is_err());
     }
 
