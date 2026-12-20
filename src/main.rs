@@ -47,6 +47,22 @@ fn packet(id: i32, data: &[u8]) -> Vec<u8> {
     out.extend_from_slice(&body);
     out
 }
+fn json_string(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if c <= '\u{1f}' => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
 fn handle(mut s: TcpStream) -> io::Result<()> {
     s.set_read_timeout(Some(Duration::from_secs(10)))?;
     s.set_write_timeout(Some(Duration::from_secs(10)))?;
@@ -69,7 +85,8 @@ fn handle(mut s: TcpStream) -> io::Result<()> {
     let request = read_packet(&mut s)?;
     let mut r = &request[..];
     if read_varint(&mut r)? != 0 { return Err(invalid()); }
-    let json = r#"{"version":{"name":"Sunrise Rust 0.1","protocol":777},"players":{"max":6,"online":0,"sample":[]},"description":{"text":"Sunrise Rust Server"}}"#;
+    let motd = std::env::var("SUNRISE_MOTD").unwrap_or_else(|_| "Sunrise Rust Server".into());
+    let json = format!(r#"{{"version":{{"name":"Sunrise Rust 0.1","protocol":777}},"players":{{"max":6,"online":0,"sample":[]}},"description":{{"text":{}}}}}"#, json_string(&motd));
     let mut data = Vec::new();
     write_varint(json.len() as i32, &mut data);
     data.extend_from_slice(json.as_bytes());
@@ -82,7 +99,9 @@ fn handle(mut s: TcpStream) -> io::Result<()> {
     s.write_all(&packet(1, &payload))
 }
 fn main() -> io::Result<()> {
-    let address = std::env::args().nth(1).unwrap_or_else(|| "0.0.0.0:25565".into());
+    let address = std::env::args().nth(1)
+        .or_else(|| std::env::var("SUNRISE_BIND").ok())
+        .unwrap_or_else(|| "127.0.0.1:25565".into());
     let listener = TcpListener::bind(&address)?;
     let clients = Arc::new(AtomicUsize::new(0));
     println!("Sunrise Rust Server v0.1 — listening on {address}");
