@@ -62,9 +62,9 @@ fn read_packet(stream: &mut TcpStream) -> Vec<u8> {
     panic!("server returned oversized VarInt length");
 }
 
-fn handshake() -> Vec<u8> {
+fn handshake(protocol: i32) -> Vec<u8> {
     let mut payload = Vec::new();
-    put_varint(PROTOCOL, &mut payload);
+    put_varint(protocol, &mut payload);
     put_varint(9, &mut payload);
     payload.extend_from_slice(b"localhost");
     payload.extend_from_slice(&25565u16.to_be_bytes());
@@ -104,6 +104,19 @@ fn start_server() -> (Server, String) {
     (server, address)
 }
 
+
+#[test]
+fn rejects_incompatible_protocol_version() {
+    let (server, address) = start_server();
+    let mut client = TcpStream::connect(&address).expect("connect incompatible client");
+    client.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    send_packet(&mut client, 0, &handshake(PROTOCOL - 1));
+    let mut byte = [0];
+    let read = client.read(&mut byte);
+    assert!(matches!(read, Err(_) | Ok(0)), "incompatible protocol was accepted");
+    assert!(server.0.try_wait().expect("check server process").is_none());
+}
+
 #[test]
 fn raw_tcp_status_ping_and_malformed_frame_are_handled_without_server_exit() {
     let (server, address) = start_server();
@@ -111,7 +124,7 @@ fn raw_tcp_status_ping_and_malformed_frame_are_handled_without_server_exit() {
     client
         .set_read_timeout(Some(Duration::from_secs(2)))
         .unwrap();
-    send_packet(&mut client, 0, &handshake());
+    send_packet(&mut client, 0, &handshake(PROTOCOL));
     send_packet(&mut client, 0, &[]);
     let status = read_packet(&mut client);
     let mut status = &status[..];
