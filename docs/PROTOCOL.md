@@ -18,11 +18,11 @@
 
 ## Important gaps
 
-- Handshake protocol-version enforcement is not yet implemented; the server currently reports the client's protocol in diagnostics but continues status handling.
+- The production handshake rejects protocol versions other than 777 before processing status or login.
 - The production frame limit remains a conservative 64 KiB implementation cap. The pinned 26.3 protocol documentation describes a 21-bit frame length and an 8 MiB maximum inflated packet body. These are distinct limits; raising the cap requires explicit allocation and decompression budgets.
 - Compression and NBT codecs are not implemented. The current VarLong, UUID and String codecs are low-level bounded primitives; packet-specific validation and NBT support remain outstanding.
 - No raw-TCP login/configuration/play integration test exists yet.
-- Transfer intent is not supported by this server even though it is defined by the protocol.
+- Transfer intent (handshake next-state 3) is deliberately rejected; only status (1) and login (2) are accepted.
 - Sunrise client compatibility has not been tested.
 
 ## Source of packet facts
@@ -36,4 +36,4 @@ The status request/response and ping/pong packet IDs used by the integration tes
 
 ## Stage 2 acceptance boundary
 
-The new integration test is evidence for status + ping + malformed-frame handling over real TCP. It does **not** prove the complete Stage 2 gate: partial TCP fragmentation, timeout behavior, protocol-version rejection, compression, NBT, and all codecs remain outstanding. Stage 2 must remain IN DEVELOPMENT until those are implemented and independently tested.
+The integration tests are evidence for status + ping + malformed-frame handling and incompatible-protocol rejection over real TCP. They do **not** prove the complete Stage 2 gate: deliberate fragmented delivery, timeout behavior, compression, NBT, and packet-specific codec coverage remain outstanding. Stage 2 must remain IN DEVELOPMENT until those are implemented and independently tested.
