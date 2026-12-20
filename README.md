@@ -13,7 +13,7 @@ A portable Minecraft Java Edition 26.3 server foundation written in Rust.
 | Bedrock | Not supported |
 | Runtime | Rust binary; no Java runtime required to run this Rust process |
 
-The server implements server-list status/ping and an initial Java 26.3 login protocol slice: it parses Login Start and can return a correctly framed login disconnect. It does **not** yet authenticate accounts, send Login Success, complete configuration, synchronize registries, deliver chunks, or run gameplay. A server-list entry appearing green does not mean a player can join.
+The server currently implements server-list status/ping, protocol-version checking, bounded low-level VarInt/VarLong/String/UUID codecs, bounded frame reading, and an initial login parser/disconnect path. It does **not** yet authenticate accounts, send Login Success, complete configuration, synchronize registries, deliver chunks, or run gameplay. A server-list entry appearing green does not mean a player can join. This is not a playable Minecraft server.
 
 ## Build
 
@@ -104,6 +104,9 @@ GitHub Actions checks formatting, compilation, Clippy warnings, tests, and relea
 ## Roadmap
 
 - [x] Bounded VarInt and packet framing
+- [x] Bounded low-level VarLong, String, and UUID codecs
+- [x] Protocol-version mismatch rejection
+- [x] Raw TCP status/ping and malformed-frame regression coverage
 - [x] Java 26.3 status response (protocol 777)
 - [x] Status ping/pong
 - [x] Hostile-input bounds and connection timeouts
@@ -119,10 +122,12 @@ GitHub Actions checks formatting, compilation, Clippy warnings, tests, and relea
 - [ ] Anvil-compatible world storage and recovery
 - [ ] Multiplayer integration tests using an unmodified vanilla client
 - [ ] Versioned, tested release artifacts
+- [ ] CI green on all supported runners for the current branch head
+- [ ] cargo-audit / dependency advisory review
 
 ## Security and project status
 
-This is experimental networking software, not a production server. The current login handler deliberately refuses connections after parsing Login Start; it does not provide offline-mode access or pretend to authenticate a player. Do not use it to host a public survival world. Before public deployment, implement and test authentication, packet-state validation, rate limiting, world persistence, backups, and client interoperability.
+This is an incomplete protocol foundation, not a production or playable server. The current login handler deliberately refuses connections after parsing Login Start; it does not provide offline-mode access or pretend to authenticate a player. The TCP regression tests and codec helpers do not establish client interoperability. CI must pass on the current branch head before considering this foundation validated. Do not use it to host a public survival world. Before public deployment, implement and test authentication, packet-state validation, rate limiting, world persistence, backups, and client interoperability.
 
 ## License
 
