@@ -32,7 +32,10 @@ impl World {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "unknown block"));
         }
         if self.edits.len() >= MAX_EDITS && !self.edits.contains_key(&(x, y, z)) {
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "world edit limit"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "world edit limit",
+            ));
         }
         self.edits.insert((x, y, z), block);
         Ok(())
@@ -60,7 +63,10 @@ impl World {
         input.read_exact(&mut count)?;
         let count = u32::from_le_bytes(count) as usize;
         if count > MAX_EDITS {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "world edit limit"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "world edit limit",
+            ));
         }
         let mut world = Self::default();
         for _ in 0..count {
