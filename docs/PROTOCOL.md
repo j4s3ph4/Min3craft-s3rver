@@ -14,7 +14,9 @@
 - Bounded VarLong, String and UUID codecs in the protocol library.
 - A reusable bounded frame reader using read_exact for fragmented TCP delivery.
 - Login Start parsing and a framed Login Disconnect remain available in the existing protocol foundation; successful authentication is not implemented.
-- A raw-TCP integration test launches the actual server binary, performs status + ping, sends a malformed VarInt frame, and verifies the server process remains alive.
+- Raw-TCP integration tests launch the actual server binary, perform status + ping, send malformed and incompatible-protocol frames, and verify the server process remains alive.
+- A one-byte-at-a-time reader test verifies frame decoding when the input reader returns fragmented data.
+- The production handshake rejects unsupported transfer intent (3); the low-level state helper also rejects it.
 
 ## Important gaps
 
@@ -36,4 +38,4 @@ The status request/response and ping/pong packet IDs used by the integration tes
 
 ## Stage 2 acceptance boundary
 
-The integration tests are evidence for status + ping + malformed-frame handling and incompatible-protocol rejection over real TCP. They do **not** prove the complete Stage 2 gate: deliberate fragmented delivery, timeout behavior, compression, NBT, and packet-specific codec coverage remain outstanding. Stage 2 must remain IN DEVELOPMENT until those are implemented and independently tested.
+The integration tests are evidence for status + ping + malformed-frame handling and incompatible-protocol rejection over real TCP. A unit test verifies frame reads from a reader that returns one byte per read, but this is not a packet-capture or real-client fragmentation test. Timeout behavior, compression, NBT, and packet-specific codec coverage remain outstanding. Stage 2 must remain IN DEVELOPMENT until those are implemented and independently tested.
