@@ -13,7 +13,7 @@ A portable Minecraft Java Edition 26.3 server foundation written in Rust.
 | Bedrock | Not supported |
 | Runtime | Rust binary; no Java runtime required to run this Rust process |
 
-The server currently implements **server-list status and ping only**. It advertises Java 26.3 accurately, but does not implement login, encryption/authentication, configuration, registry synchronization, chunk delivery, or gameplay. A server-list entry appearing green does not mean a player can join.
+The server implements server-list status/ping and an initial Java 26.3 login protocol slice: it parses Login Start and can return a correctly framed login disconnect. It does **not** yet authenticate accounts, send Login Success, complete configuration, synchronize registries, deliver chunks, or run gameplay. A server-list entry appearing green does not mean a player can join.
 
 ## Build
 
@@ -58,7 +58,7 @@ Only expose the port on networks you trust. Configure host firewall rules delibe
 | `SUNRISE_MOTD` | `Sunrise Rust Server` | Status-list description; JSON escaped |
 | `SUNRISE_MAX_PLAYERS` | `20` | Displayed capacity, accepted range 1–100000 |
 
-The status endpoint has a 64-connection cap, 10-second read/write timeouts, and a 64 KiB packet limit. The advertised online player count remains zero because login is not implemented.
+The status endpoint has a 64-connection cap, 10-second read/write timeouts, and a 64 KiB packet limit. The advertised online player count remains zero because authenticated sessions are not implemented.
 
 ## Termux (Android ARM64)
 
@@ -110,7 +110,8 @@ GitHub Actions checks formatting, compilation, Clippy warnings, tests, and relea
 - [x] Configurable bind address, MOTD, and displayed player capacity
 - [x] Flat-world prototype and local edit persistence
 - [x] Cross-platform CI matrix
-- [ ] Java 26.3 login state and disconnect responses
+- [x] Java 26.3 Login Start parsing and login disconnect response (initial slice only)
+- [ ] Complete login success and configuration handoff
 - [ ] Online-mode encryption and Mojang session authentication
 - [ ] Configuration state and registry synchronization
 - [ ] Minecraft-compatible chunk generation and transmission
@@ -121,7 +122,7 @@ GitHub Actions checks formatting, compilation, Clippy warnings, tests, and relea
 
 ## Security and project status
 
-This is experimental networking software, not a production server. Do not use it to host a public survival world. Before public deployment, implement and test authentication, packet-state validation, rate limiting, world persistence, backups, and client interoperability.
+This is experimental networking software, not a production server. The current login handler deliberately refuses connections after parsing Login Start; it does not provide offline-mode access or pretend to authenticate a player. Do not use it to host a public survival world. Before public deployment, implement and test authentication, packet-state validation, rate limiting, world persistence, backups, and client interoperability.
 
 ## License
 
