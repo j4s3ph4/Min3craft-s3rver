@@ -125,6 +125,9 @@ fn handle(mut stream: TcpStream) -> io::Result<()> {
     }
 
     let client_protocol = read_varint(&mut input)?;
+    if client_protocol != PROTOCOL_VERSION {
+        return Err(invalid());
+    }
     let host_length = read_varint(&mut input)?;
     if !(0..=MAX_HOST_BYTES as i32).contains(&host_length) {
         return Err(invalid());
