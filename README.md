@@ -35,7 +35,7 @@ Install Rust and a C toolchain with XBPS, then run the build commands above. Win
 ## Checks
 
 ```sh
-cargo fmt --check
+cargo fmt
 cargo check --all-targets
 cargo test --all-targets
 cargo build --release
