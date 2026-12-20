@@ -1,6 +1,16 @@
 # Min3craft-s3rver / Sunrise Rust Server
 
-A portable Minecraft Java Edition server foundation written in Rust.
+A portable Minecraft Java Edition 26.3 server foundation written in Rust.
+
+## Target compatibility
+
+- Minecraft Java Edition: 26.3 (release)
+- Network protocol: 777
+- Minecraft data version: 5023
+- Bedrock Edition and other Java versions: not supported
+
+The status endpoint advertises 26.3; login and gameplay are not implemented. A successful server-list ping does not mean a player can join.
+
 
 ## Current status
 
@@ -17,7 +27,7 @@ cargo build --release
 cargo run --release -- 127.0.0.1:25565
 ```
 
-The optional argument is a socket address. Without it, the server binds to `0.0.0.0:25565`. Use loopback for local testing; use the host LAN address for other devices.
+The optional argument is a socket address. Without it, the server binds to `127.0.0.1:25565`. Use loopback for local testing; use the host LAN address for other devices.
 
 ### Termux
 
