@@ -2,49 +2,92 @@
 
 A portable Minecraft Java Edition 26.3 server foundation written in Rust.
 
-## Target compatibility
+## Compatibility
 
-- Minecraft Java Edition: 26.3 (release)
-- Network protocol: 777
-- Minecraft data version: 5023
-- Bedrock Edition and other Java versions: not supported
+| Item | Value |
+|---|---|
+| Target client | Minecraft Java Edition 26.3 |
+| Protocol | 777 |
+| Data version reference | 5023 |
+| Edition | Java |
+| Bedrock | Not supported |
+| Runtime | Rust binary; no Java runtime required to run this Rust process |
 
-The status endpoint advertises 26.3; login and gameplay are not implemented. A successful server-list ping does not mean a player can join.
+The server currently implements **server-list status and ping only**. It advertises Java 26.3 accurately, but does not implement login, encryption/authentication, configuration, registry synchronization, chunk delivery, or gameplay. A server-list entry appearing green does not mean a player can join.
 
+## Build
 
-## Current status
-
-**Experimental, not yet playable.** The TCP listener implements server-list status and ping. Login and gameplay are not implemented. The advertised protocol number is 777; this is not a claim of gameplay compatibility.
-
-The library includes a deterministic flat world model with bounded binary edit persistence and unit tests. It is not connected to the network yet.
-
-## Build and run
-
-Install stable Rust (edition 2024), then:
+Install stable Rust (edition 2024) and a C toolchain if your platform requires one.
 
 ```sh
+git clone https://github.com/j4s3ph4/Min3craft-s3rver.git
+cd Min3craft-s3rver
+cargo fmt --all -- --check
+cargo check --all-targets
+cargo test --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo build --release
-cargo run --release -- 127.0.0.1:25565
 ```
 
-The optional argument is a socket address. Without it, the server binds to `127.0.0.1:25565`. Use loopback for local testing; use the host LAN address for other devices.
-
-### Termux
+Run locally:
 
 ```sh
+cargo run --release
+```
+
+The default bind address is `127.0.0.1:25565` (local machine only). To allow LAN connections, explicitly bind to all interfaces:
+
+```sh
+SUNRISE_BIND=0.0.0.0:25565 cargo run --release
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:SUNRISE_BIND = "0.0.0.0:25565"
+cargo run --release
+```
+
+Only expose the port on networks you trust. Configure host firewall rules deliberately; do not port-forward this status-only prototype as if it were a production game server.
+
+## Configuration
+
+| Environment variable | Default | Limits / purpose |
+|---|---|---|
+| `SUNRISE_BIND` | `127.0.0.1:25565` | Socket address; command-line argument takes precedence |
+| `SUNRISE_MOTD` | `Sunrise Rust Server` | Status-list description; JSON escaped |
+| `SUNRISE_MAX_PLAYERS` | `20` | Displayed capacity, accepted range 1–100000 |
+
+The status endpoint has a 64-connection cap, 10-second read/write timeouts, and a 64 KiB packet limit. The advertised online player count remains zero because login is not implemented.
+
+## Termux (Android ARM64)
+
+```sh
+pkg update
 pkg install git rust clang -y
 git clone https://github.com/j4s3ph4/Min3craft-s3rver.git
 cd Min3craft-s3rver
-cargo run --release -- 127.0.0.1:25565
+cargo test --all-targets
+cargo build --release
+./target/release/sunrise-server 127.0.0.1:25565
 ```
 
-### Void Linux
+## Void Linux
 
-Install Rust and a C toolchain with XBPS, then run the build commands above. Windows, macOS and Linux are also covered by the CI build matrix; actual device compatibility requires testing.
+```sh
+sudo xbps-install -Syu
+sudo xbps-install -y git rust cargo clang
+git clone https://github.com/j4s3ph4/Min3craft-s3rver.git
+cd Min3craft-s3rver
+cargo test --all-targets
+cargo build --release
+```
 
-## Local world tools
+Run as an unprivileged user. The server does not need root privileges for port 25565.
 
-The experimental world model is stored separately from the network server. It is not a Minecraft Anvil world and is not yet playable in a client.
+## Experimental local world model
+
+The repository also contains a small flat-world data model and binary edit persistence. This format is **not** Minecraft Anvil region storage and is not connected to the network server.
 
 ```sh
 cargo run --bin world -- init world.bin
@@ -52,33 +95,33 @@ cargo run --bin world -- get world.bin 0 3 0
 cargo run --bin world -- set world.bin 0 4 0 1
 ```
 
-Block IDs: 0 air, 1 stone, 2 dirt, 3 grass. Saves stage a temporary file before replacement. Do not run concurrent writers against the same world file. Back up world files before editing.
+Block IDs: 0 air, 1 stone, 2 dirt, 3 grass. Back up files before editing. Do not run concurrent writers against the same world file.
 
-## Checks
+## CI
 
-```sh
-cargo fmt
-cargo check --all-targets
-cargo test --all-targets
-cargo build --release
-```
+GitHub Actions checks formatting, compilation, Clippy warnings, tests, and release builds on Linux, Windows, and macOS.
 
 ## Roadmap
 
-- [x] Status and ping framing
-- [x] Bounded packet reads and connection limit
-- [x] Flat world model and edit serialization
-- [x] Protocol and world unit tests
-- [x] Cross-platform CI configuration
-- [ ] Version-specific login and authentication
-- [x] Local world file storage and editing CLI
-- [ ] Network world lifecycle
-- [ ] Chunk encoding and delivery
-- [ ] Player movement and block interaction
-- [ ] Multiplayer state synchronization
-- [ ] Durable world saves and backups
-- [ ] End-to-end client testing
-- [ ] Signed and tested platform releases
+- [x] Bounded VarInt and packet framing
+- [x] Java 26.3 status response (protocol 777)
+- [x] Status ping/pong
+- [x] Hostile-input bounds and connection timeouts
+- [x] Configurable bind address, MOTD, and displayed player capacity
+- [x] Flat-world prototype and local edit persistence
+- [x] Cross-platform CI matrix
+- [ ] Java 26.3 login state and disconnect responses
+- [ ] Online-mode encryption and Mojang session authentication
+- [ ] Configuration state and registry synchronization
+- [ ] Minecraft-compatible chunk generation and transmission
+- [ ] Player movement, entity tracking, and block interactions
+- [ ] Anvil-compatible world storage and recovery
+- [ ] Multiplayer integration tests using an unmodified vanilla client
+- [ ] Versioned, tested release artifacts
+
+## Security and project status
+
+This is experimental networking software, not a production server. Do not use it to host a public survival world. Before public deployment, implement and test authentication, packet-state validation, rate limiting, world persistence, backups, and client interoperability.
 
 ## License
 
