@@ -86,7 +86,7 @@ fn handle(mut s: TcpStream) -> io::Result<()> {
     let mut r = &request[..];
     if read_varint(&mut r)? != 0 { return Err(invalid()); }
     let motd = std::env::var("SUNRISE_MOTD").unwrap_or_else(|_| "Sunrise Rust Server".into());
-    let json = format!(r#"{{"version":{{"name":"Sunrise Rust 0.1","protocol":777}},"players":{{"max":6,"online":0,"sample":[]}},"description":{{"text":{}}}}}"#, json_string(&motd));
+    let json = format!(r#"{{"version":{{"name":"Sunrise Rust 26.3-dev","protocol":777}},"players":{{"max":6,"online":0,"sample":[]}},"description":{{"text":{}}}}}"#, json_string(&motd));
     let mut data = Vec::new();
     write_varint(json.len() as i32, &mut data);
     data.extend_from_slice(json.as_bytes());
@@ -104,7 +104,7 @@ fn main() -> io::Result<()> {
         .unwrap_or_else(|| "127.0.0.1:25565".into());
     let listener = TcpListener::bind(&address)?;
     let clients = Arc::new(AtomicUsize::new(0));
-    println!("Sunrise Rust Server v0.1 — listening on {address}");
+    println!("Sunrise Rust Server 26.3-dev — listening on {address}");
     for connection in listener.incoming() {
         let stream = match connection {
             Ok(s) => s,
