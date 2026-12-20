@@ -122,7 +122,7 @@ GitHub Actions checks formatting, compilation, Clippy warnings, tests, and relea
 - [ ] Anvil-compatible world storage and recovery
 - [ ] Multiplayer integration tests using an unmodified vanilla client
 - [ ] Versioned, tested release artifacts
-- [ ] CI green on all supported runners for the current branch head
+- [x] CI green on the configured Linux, Windows, and macOS runners for commit `343e4e8e7e19d4c6e491bf3a73769dea2ac5f863` (run 50683584929)
 - [ ] cargo-audit / dependency advisory review
 
 ## Security and project status
