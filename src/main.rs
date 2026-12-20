@@ -8,6 +8,7 @@ use std::sync::{
 };
 use std::thread;
 use std::time::Duration;
+use sunrise_server::protocol::{login_disconnect, parse_login_start};
 
 const GAME_VERSION: &str = "26.3";
 const PROTOCOL_VERSION: i32 = 777;
@@ -165,10 +166,12 @@ fn handle(mut stream: TcpStream) -> io::Result<()> {
             stream.write_all(&packet(1, &payload))
         }
         2 => {
-            eprintln!(
-                "[LOGIN] rejected: gameplay/login for Java {GAME_VERSION} is not implemented"
-            );
-            Ok(())
+            let login_packet = read_packet(&mut stream)?;
+            let login = parse_login_start(&login_packet)?;
+            println!("[LOGIN] username={} profile={:02x?}", login.username, login.profile_id);
+            stream.write_all(&login_disconnect(
+                "This server build does not yet provide online authentication or gameplay.",
+            )?)
         }
         _ => unreachable!(),
     }
