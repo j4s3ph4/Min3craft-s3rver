@@ -319,6 +319,29 @@ mod tests {
     }
 
     #[test]
+    fn frame_reader_handles_one_byte_at_a_time_tcp_delivery() {
+        struct OneByteReader<'a> {
+            remaining: &'a [u8],
+        }
+
+        impl Read for OneByteReader<'_> {
+            fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
+                if output.is_empty() || self.remaining.is_empty() {
+                    return Ok(0);
+                }
+                output[0] = self.remaining[0];
+                self.remaining = &self.remaining[1..];
+                Ok(1)
+            }
+        }
+
+        let mut reader = OneByteReader {
+            remaining: &[3, 0xaa, 0xbb, 0xcc],
+        };
+        assert_eq!(read_frame(&mut reader, 8).unwrap(), [0xaa, 0xbb, 0xcc]);
+    }
+
+    #[test]
     fn login_disconnect_is_a_framed_clientbound_packet() {
         let bytes = login_disconnect("Login unavailable").unwrap();
         let mut input = &bytes[..];
