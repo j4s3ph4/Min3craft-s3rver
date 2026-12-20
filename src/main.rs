@@ -168,7 +168,10 @@ fn handle(mut stream: TcpStream) -> io::Result<()> {
         2 => {
             let login_packet = read_packet(&mut stream)?;
             let login = parse_login_start(&login_packet)?;
-            println!("[LOGIN] username={} profile={:02x?}", login.username, login.profile_id);
+            println!(
+                "[LOGIN] username={} profile={:02x?}",
+                login.username, login.profile_id
+            );
             stream.write_all(&login_disconnect(
                 "This server build does not yet provide online authentication or gameplay.",
             )?)
