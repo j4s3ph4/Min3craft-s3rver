@@ -139,3 +139,12 @@ Proceed to Stage 2 on `dev`: build protocol primitives and bounded framing from 
 - [mc26-data — extraction metadata](https://raw.githubusercontent.com/mj41/mc26-data/mc-26.3/_meta.json).
 - [mc26-data — generated protocol](https://raw.githubusercontent.com/mj41/mc26-data/mc-26.3/docs/protocol.md).
 - [mc26-data — generated packet tables](https://raw.githubusercontent.com/mj41/mc26-data/mc-26.3/docs/packets.md).
+
+
+## 9. Follow-up verification — 2026-12-20
+
+The initial inventory above describes the state at the audit starting commit and is retained as historical evidence. Subsequent commits on `dev` added bounded VarLong/String/UUID helpers, a bounded frame reader, protocol-version rejection, and raw-TCP status/ping/malformed-frame/incompatible-version regression tests. The current source rejects any protocol version other than 777 and accepts only status (1) and login (2) handshake next-states; transfer (3) is not implemented and is rejected. The current protocol implementation status is documented in [docs/PROTOCOL.md](PROTOCOL.md).
+
+GitHub Actions run [50683584929](https://github.com/j4s3ph4/Min3craft-s3rver/actions/runs/50683584929) completed successfully for commit `343e4e8e7e19d4c6e491bf3a73769dea2ac5f863` on the configured Ubuntu, Windows, and macOS runners. This is remote CI evidence only; it is not a vanilla-client acceptance test, a cargo-audit result, or proof of gameplay compatibility. Linux ARM64 and macOS x86_64 remain outside the configured matrix.
+
+The root GPL-3.0-only license text and project security/contribution documents are being added after this audit. The implementation remains non-playable: successful login, online authentication, Configuration, Play, chunks, gameplay, and Anvil persistence are not present.
