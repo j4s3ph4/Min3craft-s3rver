@@ -107,7 +107,7 @@ fn start_server() -> (Server, String) {
 
 #[test]
 fn rejects_incompatible_protocol_version() {
-    let (server, address) = start_server();
+    let (mut server, address) = start_server();
     let mut client = TcpStream::connect(&address).expect("connect incompatible client");
     client.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
     send_packet(&mut client, 0, &handshake(PROTOCOL - 1));
