@@ -3,7 +3,8 @@ use std::{env, io, path::Path};
 use sunrise_server::{storage, world};
 
 fn number(s: &str) -> io::Result<i32> {
-    s.parse().map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "expected integer"))
+    s.parse()
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "expected integer"))
 }
 
 fn main() -> io::Result<()> {
@@ -12,7 +13,10 @@ fn main() -> io::Result<()> {
         [cmd, file] if cmd == "init" => {
             let path = Path::new(file);
             if path.exists() {
-                return Err(io::Error::new(io::ErrorKind::AlreadyExists, "world already exists"));
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    "world already exists",
+                ));
             }
             storage::save(path, &world::World::default())?;
             println!("Created {file}");
@@ -24,7 +28,8 @@ fn main() -> io::Result<()> {
         [cmd, file, x, y, z, block] if cmd == "set" => {
             let path = Path::new(file);
             let mut w = storage::load(path)?;
-            let block = u8::try_from(number(block)?).map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid block"))?;
+            let block = u8::try_from(number(block)?)
+                .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid block"))?;
             w.set_block(number(x)?, number(y)?, number(z)?, block)?;
             storage::save(path, &w)?;
             println!("Saved {file}");
@@ -32,7 +37,10 @@ fn main() -> io::Result<()> {
         _ => {
             eprintln!("Usage: world init FILE | get FILE X Y Z | set FILE X Y Z BLOCK");
             eprintln!("Blocks: 0 air, 1 stone, 2 dirt, 3 grass");
-            return Err(io::Error::new(io::ErrorKind::InvalidInput, "invalid arguments"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "invalid arguments",
+            ));
         }
     }
     Ok(())
