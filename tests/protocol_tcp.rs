@@ -140,7 +140,7 @@ fn raw_tcp_status_ping_and_malformed_frame_are_handled_without_server_exit() {
     let mut byte = [0];
     let read = malformed.read(&mut byte);
     assert!(
-        read.is_err() || read == Ok(0),
+        matches!(read, Err(_) | Ok(0)),
         "malformed peer was not closed"
     );
 
