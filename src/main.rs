@@ -31,7 +31,7 @@ fn write_varint(value: i32, out: &mut Vec<u8>) {
         if v == 0 { break; }
     }
 }
-fn read_packet(s: &mut TcpStream) -> io::Result<Vec<u8>> {
+fn read_packet<R: Read>(s: &mut R) -> io::Result<Vec<u8>> {
     let len = read_varint(s)?;
     if len <= 0 || len as usize > MAX_PACKET { return Err(invalid()); }
     let mut buf = vec![0; len as usize];
@@ -62,7 +62,10 @@ fn handle(mut s: TcpStream) -> io::Result<()> {
     r.read_exact(&mut port)?;
     let state = read_varint(&mut r)?;
     println!("[CLIENT] protocol={protocol} state={state}");
-    if state != 1 { return Ok(()); }
+    if state != 1 {
+        println!("[LOGIN] Gameplay is not implemented yet");
+        return Ok(());
+    }
     let request = read_packet(&mut s)?;
     let mut r = &request[..];
     if read_varint(&mut r)? != 0 { return Err(invalid()); }
@@ -99,4 +102,40 @@ fn main() -> io::Result<()> {
         });
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn varints_round_trip() {
+        for n in [0, 1, 127, 128, 255, 16384, i32::MAX, -1, i32::MIN] {
+            let mut bytes = Vec::new();
+            write_varint(n, &mut bytes);
+            assert_eq!(read_varint(&mut &bytes[..]).unwrap(), n);
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_varints() {
+        assert!(read_varint(&mut &[0x80, 0x80, 0x80, 0x80, 0x80][..]).is_err());
+        assert!(read_varint(&mut &[0x80][..]).is_err());
+    }
+
+    #[test]
+    fn packet_round_trip() {
+        let bytes = packet(1, b"hello");
+        let body = read_packet(&mut &bytes[..]).unwrap();
+        let mut r = &body[..];
+        assert_eq!(read_varint(&mut r).unwrap(), 1);
+        assert_eq!(r, b"hello");
+    }
+
+    #[test]
+    fn rejects_oversized_packets() {
+        let mut bytes = Vec::new();
+        write_varint((MAX_PACKET + 1) as i32, &mut bytes);
+        assert!(read_packet(&mut &bytes[..]).is_err());
+    }
 }
