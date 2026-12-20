@@ -104,16 +104,20 @@ fn start_server() -> (Server, String) {
     (server, address)
 }
 
-
 #[test]
 fn rejects_incompatible_protocol_version() {
     let (mut server, address) = start_server();
     let mut client = TcpStream::connect(&address).expect("connect incompatible client");
-    client.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
+    client
+        .set_read_timeout(Some(Duration::from_secs(2)))
+        .unwrap();
     send_packet(&mut client, 0, &handshake(PROTOCOL - 1));
     let mut byte = [0];
     let read = client.read(&mut byte);
-    assert!(matches!(read, Err(_) | Ok(0)), "incompatible protocol was accepted");
+    assert!(
+        matches!(read, Err(_) | Ok(0)),
+        "incompatible protocol was accepted"
+    );
     assert!(server.0.try_wait().expect("check server process").is_none());
 }
 
