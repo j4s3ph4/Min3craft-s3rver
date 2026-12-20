@@ -1,6 +1,7 @@
 [package]
 name = "sunrise-server"
-version = "0.1.0"
+version = "0.2.0-dev"
+default-run = "sunrise-server"
 edition = "2024"
 description = "Portable Minecraft Java status server foundation"
 license = "GPL-3.0-only"
