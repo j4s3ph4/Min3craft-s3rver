@@ -88,6 +88,78 @@ pub fn write_varint(value: i32, output: &mut Vec<u8>) {
     }
 }
 
+
+/// Java protocol VarLong codec: signed values use ten-byte two's-complement VarLongs.
+pub fn read_varlong<R: Read>(reader: &mut R) -> io::Result<i64> {
+    let mut value = 0u64;
+    for index in 0..10 {
+        let mut byte = [0u8; 1];
+        reader.read_exact(&mut byte)?;
+        if index == 9 && byte[0] & 0xfe != 0 {
+            return Err(invalid("VarLong overflow"));
+        }
+        value |= u64::from(byte[0] & 0x7f) << (7 * index);
+        if byte[0] & 0x80 == 0 {
+            return Ok(value as i64);
+        }
+    }
+    Err(invalid("VarLong too long"))
+}
+
+pub fn write_varlong(value: i64, output: &mut Vec<u8>) {
+    let mut value = value as u64;
+    loop {
+        let mut byte = (value & 0x7f) as u8;
+        value >>= 7;
+        if value != 0 { byte |= 0x80; }
+        output.push(byte);
+        if value == 0 { break; }
+    }
+}
+
+/// Java protocol String: VarInt byte length followed by valid UTF-8.
+/// The caller supplies a context-specific byte limit to prevent allocation abuse.
+pub fn read_string<R: Read>(reader: &mut R, max_bytes: usize) -> io::Result<String> {
+    let length = read_varint(reader)?;
+    if length < 0 || length as usize > max_bytes {
+        return Err(invalid("string length exceeds configured limit"));
+    }
+    let mut bytes = vec![0; length as usize];
+    reader.read_exact(&mut bytes)?;
+    String::from_utf8(bytes).map_err(|_| invalid("string is not UTF-8"))
+}
+
+pub fn write_string(value: &str, output: &mut Vec<u8>, max_bytes: usize) -> io::Result<()> {
+    if value.len() > max_bytes || value.len() > i32::MAX as usize {
+        return Err(invalid("string length exceeds configured limit"));
+    }
+    write_varint(value.len() as i32, output);
+    output.extend_from_slice(value.as_bytes());
+    Ok(())
+}
+
+/// UUID wire representation is the 16-byte network-order value.
+pub fn read_uuid<R: Read>(reader: &mut R) -> io::Result<[u8; 16]> {
+    let mut uuid = [0u8; 16];
+    reader.read_exact(&mut uuid)?;
+    Ok(uuid)
+}
+
+pub fn write_uuid(uuid: &[u8; 16], output: &mut Vec<u8>) {
+    output.extend_from_slice(uuid);
+}
+
+/// Read one bounded, length-prefixed packet body. read_exact handles fragmented TCP delivery.
+pub fn read_frame<R: Read>(reader: &mut R, max_bytes: usize) -> io::Result<Vec<u8>> {
+    let length = read_varint(reader)?;
+    if length <= 0 || length as usize > max_bytes {
+        return Err(invalid("frame length exceeds configured limit"));
+    }
+    let mut body = vec![0u8; length as usize];
+    reader.read_exact(&mut body)?;
+    Ok(body)
+}
+
 pub fn frame_packet(packet_id: i32, payload: &[u8]) -> io::Result<Vec<u8>> {
     let mut body = Vec::with_capacity(payload.len() + 5);
     write_varint(packet_id, &mut body);
@@ -207,6 +279,40 @@ mod tests {
         packet.extend_from_slice(&[0; 16]);
         assert!(parse_login_start(&packet).is_err());
         assert!(parse_login_start(&[0, 1, b'A']).is_err());
+    }
+
+    #[test]
+    fn varlong_round_trips_boundaries() {
+        for value in [0, 1, 127, 128, i32::MAX as i64, i64::MAX, -1, i64::MIN] {
+            let mut encoded = Vec::new();
+            write_varlong(value, &mut encoded);
+            assert_eq!(read_varlong(&mut &encoded[..]).unwrap(), value);
+        }
+    }
+
+    #[test]
+    fn string_codec_enforces_limits_and_utf8() {
+        let mut encoded = Vec::new();
+        write_string("Sunrise ☀", &mut encoded, 64).unwrap();
+        assert_eq!(read_string(&mut &encoded[..], 64).unwrap(), "Sunrise ☀");
+        assert!(read_string(&mut &encoded[..], 2).is_err());
+        assert!(read_string(&mut &[1, 0xff][..], 8).is_err());
+    }
+
+    #[test]
+    fn uuid_codec_round_trips_exactly() {
+        let uuid = [0x5a; 16];
+        let mut encoded = Vec::new();
+        write_uuid(&uuid, &mut encoded);
+        assert_eq!(read_uuid(&mut &encoded[..]).unwrap(), uuid);
+    }
+
+    #[test]
+    fn frame_reader_handles_fragmented_input_and_rejects_large_frames() {
+        let frame = [3, 1, 2, 3];
+        let mut fragmented = std::io::Cursor::new(frame);
+        assert_eq!(read_frame(&mut fragmented, 8).unwrap(), [1, 2, 3]);
+        assert!(read_frame(&mut &[9, 0, 0, 0, 0, 0, 0, 0, 0, 0][..], 8).is_err());
     }
 
     #[test]
