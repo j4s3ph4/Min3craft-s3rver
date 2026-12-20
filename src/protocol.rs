@@ -88,7 +88,6 @@ pub fn write_varint(value: i32, output: &mut Vec<u8>) {
     }
 }
 
-
 /// Java protocol VarLong codec: signed values use ten-byte two's-complement VarLongs.
 pub fn read_varlong<R: Read>(reader: &mut R) -> io::Result<i64> {
     let mut value = 0u64;
