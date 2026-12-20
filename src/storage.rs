@@ -18,7 +18,10 @@ pub fn save(path: &Path, world: &World) -> io::Result<()> {
     let mut temp = path.as_os_str().to_os_string();
     temp.push(".tmp");
     let temp = std::path::PathBuf::from(temp);
-    let file = OpenOptions::new().write(true).create_new(true).open(&temp)?;
+    let file = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&temp)?;
     let result = (|| {
         let mut out = BufWriter::new(file);
         world.save(&mut out)?;
