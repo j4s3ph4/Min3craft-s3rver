@@ -1,5 +1,7 @@
 //! Version-pinned Java 26.3 (protocol 777) handshake/login wire helpers.
 //! Packet IDs and field layouts are version-specific; do not reuse for other releases.
+//! Source: mj41/mc26-data extraction commit d48a84ec43b97f41a01244bf0b6ab1d7a6b97bc6,
+//! docs/protocol.md, docs/packets.md, and packet_schema.json.
 use std::io::{self, Read};
 
 pub const JAVA_VERSION: &str = "26.3";
@@ -21,7 +23,7 @@ impl ConnectionState {
     pub fn from_handshake_intent(intent: i32) -> io::Result<Self> {
         match intent {
             1 => Ok(Self::Status),
-            2 | 3 => Ok(Self::Login),
+            2 => Ok(Self::Login),
             _ => Err(invalid("unsupported handshake intent")),
         }
     }
@@ -248,10 +250,7 @@ mod tests {
             ConnectionState::from_handshake_intent(2).unwrap(),
             ConnectionState::Login
         );
-        assert_eq!(
-            ConnectionState::from_handshake_intent(3).unwrap(),
-            ConnectionState::Login
-        );
+        assert!(ConnectionState::from_handshake_intent(3).is_err());
         assert!(ConnectionState::from_handshake_intent(4).is_err());
     }
 
