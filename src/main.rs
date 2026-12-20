@@ -14,6 +14,7 @@ const GAME_VERSION: &str = "26.3";
 const PROTOCOL_VERSION: i32 = 777;
 const MAX_PACKET: usize = 65_536;
 const MAX_HOST_BYTES: usize = 255;
+const MAX_MOTD_BYTES: usize = 1024;
 const MAX_CLIENTS: usize = 64;
 
 fn invalid() -> io::Error {
@@ -90,6 +91,18 @@ fn json_string(value: &str) -> String {
     output
 }
 
+fn truncate_utf8(value: &str, max_bytes: usize) -> &str {
+    let mut end = 0;
+    for (index, character) in value.char_indices() {
+        let next = index + character.len_utf8();
+        if next > max_bytes {
+            break;
+        }
+        end = next;
+    }
+    &value[..end]
+}
+
 fn configured_max_players() -> usize {
     std::env::var("SUNRISE_MAX_PLAYERS")
         .ok()
@@ -100,6 +113,7 @@ fn configured_max_players() -> usize {
 
 fn status_response() -> Vec<u8> {
     let motd = std::env::var("SUNRISE_MOTD").unwrap_or_else(|_| "Sunrise Rust Server".to_owned());
+    let motd = truncate_utf8(&motd, MAX_MOTD_BYTES);
     let max_players = configured_max_players();
     let json = format!(
         r#"{{"version":{{"name":{},"protocol":{}}},"players":{{"max":{},"online":0,"sample":[]}},"description":{{"text":{}}}}}"#,
@@ -210,12 +224,18 @@ fn main() -> io::Result<()> {
         }
 
         let active_clients = Arc::clone(&clients);
-        thread::spawn(move || {
-            if let Err(error) = handle(stream) {
-                eprintln!("[CLIENT ERROR] {error}");
-            }
-            active_clients.fetch_sub(1, Ordering::AcqRel);
-        });
+        let spawn_result = thread::Builder::new()
+            .name("sunrise-client".to_owned())
+            .spawn(move || {
+                if let Err(error) = handle(stream) {
+                    eprintln!("[CLIENT ERROR] {error}");
+                }
+                active_clients.fetch_sub(1, Ordering::AcqRel);
+            });
+        if let Err(error) = spawn_result {
+            clients.fetch_sub(1, Ordering::AcqRel);
+            eprintln!("[ERROR] could not start client worker: {error}");
+        }
     }
     Ok(())
 }
@@ -254,6 +274,13 @@ mod tests {
         let mut bytes = Vec::new();
         write_varint((MAX_PACKET + 1) as i32, &mut bytes);
         assert!(read_packet(&mut &bytes[..]).is_err());
+    }
+
+    #[test]
+    fn motd_truncation_preserves_utf8_boundaries() {
+        assert_eq!(truncate_utf8("abc☀def", 6), "abc☀");
+        assert_eq!(truncate_utf8("abc☀def", 5), "abc");
+        assert_eq!(truncate_utf8("abc", 0), "");
     }
 
     #[test]
