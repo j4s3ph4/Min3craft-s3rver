@@ -57,7 +57,10 @@ impl World {
         let mut magic = [0; 8];
         input.read_exact(&mut magic)?;
         if &magic != MAGIC {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid world header"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid world header",
+            ));
         }
         let mut count = [0; 4];
         input.read_exact(&mut count)?;
