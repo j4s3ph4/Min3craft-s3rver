@@ -123,7 +123,7 @@ fn rejects_incompatible_protocol_version() {
 
 #[test]
 fn raw_tcp_status_ping_and_malformed_frame_are_handled_without_server_exit() {
-    let (server, address) = start_server();
+    let (mut server, address) = start_server();
     let mut client = TcpStream::connect(&address).expect("connect status client");
     client
         .set_read_timeout(Some(Duration::from_secs(2)))
