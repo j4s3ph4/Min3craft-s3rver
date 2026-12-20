@@ -55,7 +55,7 @@ Only expose the port on networks you trust. Configure host firewall rules delibe
 | Environment variable | Default | Limits / purpose |
 |---|---|---|
 | `SUNRISE_BIND` | `127.0.0.1:25565` | Socket address; command-line argument takes precedence |
-| `SUNRISE_MOTD` | `Sunrise Rust Server` | Status-list description; JSON escaped |
+| `SUNRISE_MOTD` | `Sunrise Rust Server` | Status-list description; UTF-8 safely truncated to 1024 bytes and JSON escaped |
 | `SUNRISE_MAX_PLAYERS` | `20` | Displayed capacity, accepted range 1–100000 |
 
 The status endpoint has a 64-connection cap, 10-second read/write timeouts, and a 64 KiB packet limit. The advertised online player count remains zero because authenticated sessions are not implemented.
@@ -109,7 +109,7 @@ GitHub Actions checks formatting, compilation, Clippy warnings, tests, and relea
 - [x] Raw TCP status/ping and malformed-frame regression coverage
 - [x] Java 26.3 status response (protocol 777)
 - [x] Status ping/pong
-- [x] Hostile-input bounds and connection timeouts
+- [x] Hostile-input bounds, bounded status MOTD, worker-spawn failure handling, and connection timeouts
 - [x] Configurable bind address, MOTD, and displayed player capacity
 - [x] Flat-world prototype and local edit persistence
 - [x] Cross-platform CI matrix
