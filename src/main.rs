@@ -124,7 +124,7 @@ fn status_response() -> Vec<u8> {
         json_string(GAME_VERSION),
         PROTOCOL_VERSION,
         max_players,
-        json_string(&motd),
+        json_string(motd),
     );
     let mut data = Vec::new();
     write_varint(json.len() as i32, &mut data);
