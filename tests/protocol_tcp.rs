@@ -82,10 +82,7 @@ impl Drop for Server {
 
 fn start_server() -> (Server, String) {
     let reservation = TcpListener::bind("127.0.0.1:0").expect("reserve port");
-    let address = reservation
-        .local_addr()
-        .expect("local address")
-        .to_string();
+    let address = reservation.local_addr().expect("local address").to_string();
     drop(reservation);
     let child = Command::new(env!("CARGO_BIN_EXE_sunrise-server"))
         .arg(&address)
